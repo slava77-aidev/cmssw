@@ -1048,6 +1048,43 @@ upgradeWFs['ticlv5_TrackLinkingGNN'].step2 = {'--procModifiers': 'ticlv5_TrackLi
 upgradeWFs['ticlv5_TrackLinkingGNN'].step3 = {'--procModifiers': 'ticlv5_TrackLinkingGNN'}
 upgradeWFs['ticlv5_TrackLinkingGNN'].step4 = {'--procModifiers': 'ticlv5_TrackLinkingGNN'}
 
+# HLT and offline reconstruction with the ticl_v6 process modifier (TICLv6).
+class UpgradeWorkflow_ticl_v6(UpgradeWorkflow):
+    def setup_(self, step, stepName, stepDict, k, properties):
+        if ('Digi' in step and 'NoHLT' not in step) or ('HLTOnly' in step):
+            stepDict[stepName][k] = merge([self.step2, stepDict[step][k]])
+        if 'RecoGlobal' in step:
+            stepDict[stepName][k] = merge([self.step3, stepDict[step][k]])
+        if 'HARVESTGlobal' in step:
+            stepDict[stepName][k] = merge([self.step4, stepDict[step][k]])
+    def condition(self, fragment, stepList, key, hasHarvest):
+        selected_fragments = ["TTbar_14TeV", "CloseByP", "Eta1p7_2p7", "ZEE_14"]
+        return any(sf in fragment for sf in selected_fragments) and 'Run4' in key
+
+upgradeWFs['ticl_v6'] = UpgradeWorkflow_ticl_v6(
+    steps = [
+        'HLTOnly',
+        'DigiTrigger',
+        'RecoGlobal',
+        'RecoGlobalFakeHLT',
+        'HARVESTGlobal',
+        'HARVESTGlobalFakeHLT',
+    ],
+    PU = [
+        'HLTOnly',
+        'DigiTrigger',
+        'RecoGlobal',
+        'RecoGlobalFakeHLT',
+        'HARVESTGlobal',
+        'HARVESTGlobalFakeHLT',
+    ],
+    suffix = '_ticl_v6',
+    offset = 0.207,
+)
+upgradeWFs['ticl_v6'].step2 = {'--procModifiers': 'ticl_v6'}
+upgradeWFs['ticl_v6'].step3 = {'--procModifiers': 'ticl_v6'}
+upgradeWFs['ticl_v6'].step4 = {'--procModifiers': 'ticl_v6'}
+
 
 
 class UpgradeWorkflow_enableTruth(UpgradeWorkflow):
@@ -1480,6 +1517,27 @@ upgradeWFs['HGCalOnly'] = UpgradeWorkflow_HGCalOnly(
     offset = 0.531,
 )
 
+# HGCal-only workflow with the ticl_v6 process modifier (TICLv6)
+#  - HLT with ticl_v6
+#  - RAW2DIGI + HGCal-only reconstruction with ticl_v6, with DQM and validation
+#  - harvesting
+upgradeWFs['HGCalOnlyTICLv6'] = UpgradeWorkflow_HGCalOnly(
+    digi = {
+        '--procModifiers': 'ticl_v6',
+    },
+    reco = {
+        '-s': 'RAW2DIGI:RawToDigi,RECO:reconstruction_hgcalOnly,VALIDATION:@HGCalOnlyValidation',
+        '--procModifiers': 'ticl_v6',
+        '--customise': 'Validation/Configuration/customiseHGCalOnly.customiseHGCalOnly',
+    },
+    harvest = {
+        '-s': 'HARVESTING:@HGCalOnlyValidation',
+        '--procModifiers': 'ticl_v6',
+    },
+    suffix = 'HGCalOnlyTICLv6',
+    offset = 0.532,
+)
+
 ###############################################################################################################
 ### Alpaka workflows
 ###
@@ -1664,6 +1722,27 @@ upgradeWFs['PatatrackPixelOnlyAlpakaCAExtension'] = PatatrackWorkflow(
     },
     suffix = 'Patatrack_PixelOnlyAlpakaCAExtension',
     offset = 0.4021,
+)
+
+# Pixel-only quadruplets with CA Extension and recHit masking workflow running on GPU (optional)
+#  - Pixel-only with CA Extension and recHit masking reconstruction with Alpaka, with DQM and validation
+#  - harvesting
+
+upgradeWFs['PatatrackPixelOnlyAlpakaCAExtensionMask'] = PatatrackWorkflow(
+    digi = {
+        '--procModifiers': 'alpaka,phase2CAExtension,caTwoIterations',
+        '--customise' : 'HeterogeneousCore/AlpakaServices/customiseAlpakaServiceMemoryFilling.customiseAlpakaServiceMemoryFilling',
+    },
+    reco = {
+        '-s': 'RAW2DIGI:RawToDigi_pixelOnly,RECO:reconstruction_pixelTrackingOnly,VALIDATION:@pixelTrackingOnlyValidation,DQM:@pixelTrackingOnlyDQM',
+        '--procModifiers': 'alpaka,phase2CAExtension,caTwoIterations',
+        '--customise' : 'HeterogeneousCore/AlpakaServices/customiseAlpakaServiceMemoryFilling.customiseAlpakaServiceMemoryFilling',
+    },
+    harvest = {
+        '-s': 'HARVESTING:@trackingOnlyValidation+@pixelTrackingOnlyDQM'
+    },
+    suffix = 'Patatrack_PixelOnlyAlpakaCAExtensionMask',
+    offset = 0.4022,
 )
 
 # Pixel-only quadruplets workflow running on GPU (optional)
@@ -2116,6 +2195,29 @@ upgradeWFs['HLTTrackingNtuple75e33'].step2 = {
     '--customise' : 'Validation/RecoTrack/customiseTrackingNtuple.customiseTrackingNtupleHLT,Validation/RecoTrack/customiseTrackingNtuple.extendedContent'
 }
 
+# Variants of the tracking-only menu 0.7501 (offsets 0.7501xx)
+
+# Tracking-only menu with the mkFit seeder (alpaka) and its classified seeds as the initialStep (LST) pixel seeds and
+# as the pixel tracks (phase2MkSeeder)
+upgradeWFs['HLTTrackingOnly75e33MkSeeder'] = deepcopy(upgradeWFs['HLTTrackingOnly75e33'])
+upgradeWFs['HLTTrackingOnly75e33MkSeeder'].suffix = '_HLT75e33TrackingOnlyMkSeeder'
+upgradeWFs['HLTTrackingOnly75e33MkSeeder'].offset = 0.750101
+upgradeWFs['HLTTrackingOnly75e33MkSeeder'].step2['--procModifiers'] = 'phase2MkSeeder'
+upgradeWFs['HLTTrackingOnly75e33MkSeeder'].step3['--procModifiers'] = 'phase2MkSeeder'
+
+# all-Alpaka LST + mkFit initial step (building, final fit, output on the device; RecoTracker/MkFitAlpaka)
+upgradeWFs['HLTTrackingOnly75e33MkFitAlpaka'] = deepcopy(upgradeWFs['HLTTrackingOnly75e33'])
+upgradeWFs['HLTTrackingOnly75e33MkFitAlpaka'].suffix = '_HLT75e33TrackingOnlyMkFitAlpaka'
+upgradeWFs['HLTTrackingOnly75e33MkFitAlpaka'].offset = 0.750102
+upgradeWFs['HLTTrackingOnly75e33MkFitAlpaka'].step2['--procModifiers'] = 'trackingMkFitFit,trackingMkFitAlpaka'
+
+# 0.750101 with the all-Alpaka LST + mkFit initial step (0.750102's modifiers): the seeder's seeds feed the device chain
+upgradeWFs['HLTTrackingOnly75e33MkSeederMkFitAlpaka'] = deepcopy(upgradeWFs['HLTTrackingOnly75e33'])
+upgradeWFs['HLTTrackingOnly75e33MkSeederMkFitAlpaka'].suffix = '_HLT75e33TrackingOnlyMkSeederMkFitAlpaka'
+upgradeWFs['HLTTrackingOnly75e33MkSeederMkFitAlpaka'].offset = 0.750103
+upgradeWFs['HLTTrackingOnly75e33MkSeederMkFitAlpaka'].step2['--procModifiers'] = 'phase2MkSeeder,trackingMkFitFit,trackingMkFitAlpaka'
+upgradeWFs['HLTTrackingOnly75e33MkSeederMkFitAlpaka'].step3['--procModifiers'] = 'phase2MkSeeder,trackingMkFitFit,trackingMkFitAlpaka'
+
 upgradeWFs['HLTHeterogeneousValid'] = deepcopy(upgradeWFs['HLTTiming75e33'])
 upgradeWFs['HLTHeterogeneousValid'].suffix = '_HLTHeterogeneousValid'
 upgradeWFs['HLTHeterogeneousValid'].offset = 0.7503
@@ -2137,6 +2239,11 @@ upgradeWFs['HLTTiming75e33Alpaka'] = deepcopy(upgradeWFs['HLTTiming75e33'])
 upgradeWFs['HLTTiming75e33Alpaka'].suffix = '_HLT75e33TimingAlpaka'
 upgradeWFs['HLTTiming75e33Alpaka'].offset = 0.751
 upgradeWFs['HLTTiming75e33Alpaka'].step2['--procModifiers'] = 'alpaka'
+
+upgradeWFs['HLTTiming75e33EgammaSeedingPortable'] = deepcopy(upgradeWFs['HLTTiming75e33'])
+upgradeWFs['HLTTiming75e33EgammaSeedingPortable'].suffix = '_HLT75e33TimingEgammaSeedingPortable'
+upgradeWFs['HLTTiming75e33EgammaSeedingPortable'].offset = 0.7511
+upgradeWFs['HLTTiming75e33EgammaSeedingPortable'].step2['--procModifiers'] = 'egammaPixelSeedingPortable'
 
 upgradeWFs['HLTTiming75e33LegacyTracking'] = deepcopy(upgradeWFs['HLTTiming75e33'])
 upgradeWFs['HLTTiming75e33LegacyTracking'].suffix = '_HLT75e33TimingLegacyTracking'

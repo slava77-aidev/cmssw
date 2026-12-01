@@ -31,6 +31,8 @@ The offsets currently in use are:
 * 0.3: 0.1 + 0.2
 * 0.4: LowPU tracking era, `Run2_2017_trackingLowPU`
 * 0.402: Alpaka, pixel only quadruplets, portable
+* 0.4021: Alpaka, pixel only quadruplets with CA extension to the outer tracker (`phase2CAExtension`), portable
+* 0.4022: Alpaka, pixel only quadruplets with CA extension to the outer tracker (`phase2CAExtension`), and two iterations (`caTwoIterations`), portable
 * 0.403: Alpaka, pixel only quadruplets, portable vs. CPU validation
 * 0.404: Alpaka, pixel only quadruplets, portable profiling
 * 0.4021: Alpaka, pixel only quadruplets with CA extension to the outer tracker (`phase2CAExtension`), portable
@@ -47,6 +49,7 @@ The offsets currently in use are:
 * 0.5: Legacy pixel tracking only (CPU)
 * 0.511: Legacy ECAL reco only (CPU)
 * 0.521: Legacy HCAL reco only (CPU)
+* 0.532: HGCAL reco only with the ticl_v6 process modifier (TICLv6)
 * 0.6: HE Collapse (old depth segmentation for 2018)
 * 0.601: HLT as separate step
 * 0.7: trackingMkFit modifier
@@ -59,10 +62,14 @@ The offsets currently in use are:
 * 0.715: LST+mkFit tracking (Phase-2 only), all iterations, full reco, on GPU (if available)
 * 0.75: HLT phase-2 timing menu
 * 0.7501: HLT phase-2 tracking-only menu
+* 0.750101: HLT phase-2 tracking-only menu, the mkFit seeder (alpaka) for the pixel seeds of the initialStep and the pixel tracks (`phase2MkSeeder`)
+* 0.750102: HLT phase-2 tracking-only menu, all-Alpaka LST + mkFit initial step (`trackingMkFitFit,trackingMkFitAlpaka`)
+* 0.750103: HLT phase-2 tracking-only menu, the mkFit seeder with the all-Alpaka LST + mkFit initial step (0.750101 + 0.750102: `phase2MkSeeder,trackingMkFitFit,trackingMkFitAlpaka`)
 * 0.7502: HLT phase-2 menu, with tracking ntuple
 * 0.7503: HLT phase-2 menu, CPU vs. GPU validation
 * 0.7504: HLT phase-2 development menu (with the v0p0_2026 L1 menu)
 * 0.751: HLT phase-2 timing menu Alpaka variant
+* 0.7511: HLT phase-2 timing menu with portable e/gamma pixel seeding
 * 0.753: HLT phase-2 timing menu legacy tracking
 * 0.7531: HLT phase-2 timing menu LST building variant
 * 0.7532: HLT phase-2 timing menu mkFitFit variant
@@ -126,6 +133,7 @@ The offsets currently in use are:
 * 0.103: Phase-2 aging, 3000fb-1
 * 0.204: HGCAL superclustering : using Mustache in TICL
 * 0.205: HGCAL superclustering : using old PFCluster-based Mustache algorithm with TICL
+* 0.207: TICLv6 : HLT and offline reconstruction with the ticl_v6 process modifier
 * 0.209: TICL barrel : run TICL in HGCAL and barrel calorimeters
 * 0.212: Enables offline HGCAL/TICL NanoAOD: NANO:@HGCAL
 * 0.213: Enables offline HGCAL/TICL NanoAOD with Sim objects for validation purposes: NANO:@HGCALVal
